@@ -112,7 +112,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Sh SEE ALSO
  .Xr htpasswd 1 ,
 Index: usr.sbin/httpd/httpd.h
-@@ -698,6 +698,9 @@
+@@ -694,6 +694,9 @@
  
  SPLAY_PROTOTYPE(client_tree, client, clt_nodes, server_client_cmp);
  
@@ -122,7 +122,7 @@ Index: usr.sbin/httpd/httpd.h
  /* server_http.c */
  void			 server_http(void);
  int			 server_httpdesc_init(struct client *);
-@@ -729,8 +732,6 @@
+@@ -724,8 +727,6 @@
  int			 server_response(struct httpd *, struct client *);
  const char		*server_root_strip(const char *, int);
  struct server_config	*server_getlocation(struct client *, const char *);
@@ -156,7 +156,7 @@ Index: usr.sbin/httpd/server_file.c
  	/* Request path is already canonicalized */
  	stripped = server_root_strip(
 Index: usr.sbin/httpd/server_http.c
-@@ -67,6 +67,8 @@
+@@ -66,6 +66,8 @@
      char *);
  static int	 server_http_header_rules(struct client *,
      struct server_config *);
@@ -165,7 +165,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1577,10 +1579,8 @@
+@@ -1548,10 +1550,8 @@
  		goto fail;
  
  	/* Now search for the location */
@@ -178,7 +178,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	/* Optional rewrite */
  	if (srv_conf->flags & SRVFLAG_PATH_REWRITE) {
-@@ -1621,10 +1621,8 @@
+@@ -1592,10 +1592,8 @@
  
  		/* Now search for the updated location */
  		if ((srv_conf = server_getlocation(clt,
@@ -191,7 +191,7 @@ Index: usr.sbin/httpd/server_http.c
  	}
  
  	return (server_file(httpd, clt));
-@@ -1634,6 +1632,11 @@
+@@ -1605,6 +1603,11 @@
  	free(urlpath);
  	server_abort_http(clt, 400, "bad request");
  	return (-1);
@@ -203,7 +203,7 @@ Index: usr.sbin/httpd/server_http.c
  }
  
  static int
-@@ -1769,7 +1772,8 @@
+@@ -1740,7 +1743,8 @@
  	    srv_conf->flags) == 0)
  		return (0);
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  
  	path = server_root_strip(path, srv_conf->strip) + 1;
-@@ -2176,8 +2180,8 @@
+@@ -2131,8 +2135,8 @@
  }
  
  /*

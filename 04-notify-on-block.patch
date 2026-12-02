@@ -186,7 +186,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define MEDIATYPE_NAMEMAX	128	/* file name extension */
  #define MEDIATYPE_TYPEMAX	64	/* length of type/subtype */
-@@ -532,6 +535,26 @@
+@@ -534,6 +537,26 @@
  	struct client_addr	 xff;
  };
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -609,6 +632,7 @@
+@@ -611,6 +634,7 @@
  
  	char				 fcgiscript[PATH_MAX];
  	struct addr_filter		 clientfilter[HTTPD_CLIENT_FILTER_MAX];
@@ -411,7 +411,7 @@ Index: usr.sbin/httpd/server_http.c
  
  #include "httpd.h"
  #include "http.h"
-@@ -71,6 +72,10 @@
+@@ -70,6 +71,10 @@
      const char *);
  int		 server_clientfilter(struct server_config *,
      struct server_client_addr *);
@@ -422,7 +422,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1674,6 +1679,7 @@
+@@ -1645,6 +1650,7 @@
  server_http_access(struct client *clt, struct server_config *srv_conf)
  {
  	struct http_descriptor	*desc = clt->clt_descreq;
@@ -430,7 +430,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	if (server_http_header_rules(clt, srv_conf) == -1)
  		return (-1);
-@@ -1691,8 +1697,17 @@
+@@ -1662,8 +1668,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -448,7 +448,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1704,6 +1719,192 @@
+@@ -1675,6 +1690,192 @@
  	}
  
  	return (0);
