@@ -112,7 +112,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Sh SEE ALSO
  .Xr htpasswd 1 ,
 Index: usr.sbin/httpd/httpd.h
-@@ -694,6 +694,9 @@
+@@ -703,6 +703,9 @@
  
  SPLAY_PROTOTYPE(client_tree, client, clt_nodes, server_client_cmp);
  
@@ -122,18 +122,18 @@ Index: usr.sbin/httpd/httpd.h
  /* server_http.c */
  void			 server_http(void);
  int			 server_httpdesc_init(struct client *);
-@@ -724,8 +727,6 @@
- int			 server_response(struct httpd *, struct client *);
+@@ -734,8 +737,6 @@
+     struct server_request *);
  const char		*server_root_strip(const char *, int);
- struct server_config	*server_getlocation(struct client *, const char *);
--int			 server_locationaccesstest(struct server_config *,
+ struct server_config	*server_getlocation(struct server_request *,
 -    const char *);
+-int			 server_locationaccesstest(struct server_config *,
+     const char *);
  const char		*server_http_host(struct sockaddr_storage *, char *,
      size_t);
- char			*server_http_parsehost(char *, char *, size_t, int *);
 Index: usr.sbin/httpd/server_file.c
-@@ -254,7 +254,7 @@
- 	struct server_config	*srv_conf = clt->clt_srv_conf;
+@@ -255,7 +255,7 @@
+ 	struct server_config	*srv_conf = req->req_srv_conf;
  	char			 path[PATH_MAX];
  	const char		*stripped, *errstr = NULL;
 -	int			 ret = 500;
@@ -141,10 +141,10 @@ Index: usr.sbin/httpd/server_file.c
  
  	/*
  	 * Check the location that serves the request as a directory
-@@ -265,6 +265,13 @@
+@@ -266,6 +266,13 @@
  
  	if (srv_conf->flags & SRVFLAG_FCGI)
- 		return (server_fcgi(env, clt));
+ 		return (server_fcgi(env, req));
 +
 +	/* If the server root is not accessible, we have a problem */
 +	if ((rootfd = open_server_root(srv_conf, O_RDONLY)) == -1) {
@@ -158,52 +158,52 @@ Index: usr.sbin/httpd/server_file.c
 Index: usr.sbin/httpd/server_http.c
 @@ -66,6 +66,8 @@
      char *);
- static int	 server_http_header_rules(struct client *,
+ static int	 server_http_header_rules(struct server_request *,
      struct server_config *);
 +int		 server_locationaccesstest(struct server_config *,
 +    const char *);
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1548,10 +1550,8 @@
+@@ -1560,10 +1562,8 @@
  		goto fail;
  
  	/* Now search for the location */
--	if ((srv_conf = server_getlocation(clt, desc->http_path)) == NULL) {
--		server_abort_http(clt, 500, desc->http_path);
+-	if ((srv_conf = server_getlocation(req, desc->http_path)) == NULL) {
+-		server_abort_http(req, 500, desc->http_path);
 -		return (-1);
 -	}
-+	if ((srv_conf = server_getlocation(clt, desc->http_path)) == NULL)
++	if ((srv_conf = server_getlocation(req, desc->http_path)) == NULL)
 +		goto rooterr;
  
  	/* Optional rewrite */
  	if (srv_conf->flags & SRVFLAG_PATH_REWRITE) {
-@@ -1592,10 +1592,8 @@
+@@ -1604,10 +1604,8 @@
  
  		/* Now search for the updated location */
- 		if ((srv_conf = server_getlocation(clt,
+ 		if ((srv_conf = server_getlocation(req,
 -		    desc->http_path_alias)) == NULL) {
--			server_abort_http(clt, 500, desc->http_path_alias);
+-			server_abort_http(req, 500, desc->http_path_alias);
 -			return (-1);
 -		}
 +		    desc->http_path_alias)) == NULL)
 +			goto rooterr;
  	}
  
- 	return (server_file(httpd, clt));
-@@ -1605,6 +1603,11 @@
+ 	return (server_file(httpd, req));
+@@ -1617,6 +1615,11 @@
  	free(urlpath);
- 	server_abort_http(clt, 400, "bad request");
+ 	server_abort_http(req, 400, "bad request");
  	return (-1);
 +
 + rooterr: /* server root inaccessible */
-+	srv_conf = clt->clt_srv_conf;
-+	server_abort_http(clt, 500, srv_conf->root);
++	srv_conf = req->req_srv_conf;
++	server_abort_http(req, 500, srv_conf->root);
 +	return (-1);
  }
  
  static int
-@@ -1740,7 +1743,8 @@
+@@ -1757,7 +1760,8 @@
  	    srv_conf->flags) == 0)
  		return (0);
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  
  	path = server_root_strip(path, srv_conf->strip) + 1;
-@@ -2131,8 +2135,8 @@
+@@ -2157,8 +2161,8 @@
  }
  
  /*

@@ -186,7 +186,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define MEDIATYPE_NAMEMAX	128	/* file name extension */
  #define MEDIATYPE_TYPEMAX	64	/* length of type/subtype */
-@@ -534,6 +537,26 @@
+@@ -543,6 +546,26 @@
  	struct client_addr	 xff;
  };
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -611,6 +634,7 @@
+@@ -620,6 +643,7 @@
  
  	char				 fcgiscript[PATH_MAX];
  	struct addr_filter		 clientfilter[HTTPD_CLIENT_FILTER_MAX];
@@ -422,15 +422,15 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1645,6 +1650,7 @@
- server_http_access(struct client *clt, struct server_config *srv_conf)
+@@ -1661,6 +1666,7 @@
  {
- 	struct http_descriptor	*desc = clt->clt_descreq;
+ 	struct client		*clt = req->req_clt;
+ 	struct http_descriptor	*desc = req->req_desc;
 +	char			*notify_msg = NULL;
  
- 	if (server_http_header_rules(clt, srv_conf) == -1)
+ 	if (server_http_header_rules(req, srv_conf) == -1)
  		return (-1);
-@@ -1662,8 +1668,17 @@
+@@ -1678,8 +1684,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -439,7 +439,7 @@ Index: usr.sbin/httpd/server_http.c
 +		     srv_conf->return_code, srv_conf->return_uri)) == NULL)
 +			log_warn("failed initializing notifier at '%s'",
 +			    srv_conf->notifier.socket.sun_path);
- 		server_abort_http(clt, srv_conf->return_code,
+ 		server_abort_http(req, srv_conf->return_code,
  		    srv_conf->return_uri);
 +		if (notify_msg != NULL) {
 +			server_notify_send(&srv_conf->notifier, notify_msg);
@@ -448,7 +448,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1675,6 +1690,192 @@
+@@ -1691,6 +1706,194 @@
  	}
  
  	return (0);
@@ -459,6 +459,7 @@ Index: usr.sbin/httpd/server_http.c
 +    unsigned int code, const char *uri)
 +{
 +	char			*msg, *str = NULL;
++	struct server_request	*req;
 +	struct http_descriptor	*desc;
 +	struct server_config	*srv_conf;
 +	struct kv		 key, *k;
@@ -466,8 +467,9 @@ Index: usr.sbin/httpd/server_http.c
 +
 +	if ((msg = strdup(notifier->message)) == NULL)
 +		fatal("strdup");
-+	desc = clt->clt_descreq;
-+	srv_conf = clt->clt_srv_conf;
++	req = clt->clt_req;
++	desc = req->req_desc;
++	srv_conf = req->req_srv_conf;
 +	msg = replace_var(msg, "$HTTP_HOST",
 +	    desc->http_host == NULL ? "" : desc->http_host);
 +	if (strstr(msg, "$HTTP_REFERRER") != NULL) {
@@ -516,8 +518,8 @@ Index: usr.sbin/httpd/server_http.c
 +		str = NULL;
 +	}
 +	msg = replace_var(msg, "$REMOTE_USER",
-+	    (srv_conf->flags & SRVFLAG_AUTH) && clt->clt_remote_user != NULL ?
-+	    clt->clt_remote_user : "");
++	    (srv_conf->flags & SRVFLAG_AUTH) && req->req_remote_user != NULL ?
++	    req->req_remote_user : "");
 +	msg = replace_var(msg, "$REQUEST_METHOD",
 +	    server_httpmethod_byid(desc->http_method));
 +	msg = replace_var(msg, "$REQUEST_SCHEME",
@@ -542,7 +544,7 @@ Index: usr.sbin/httpd/server_http.c
 +	}
 +	if (strstr(msg, "$RESPONSE_URI") != NULL) {
 +		memset(ibuf, 0, sizeof(ibuf));
-+		if (uri != NULL && server_expand_http(clt, uri, ibuf,
++		if (uri != NULL && server_expand_http(req, uri, ibuf,
 +		    sizeof(ibuf)) == NULL)
 +			goto err;
 +

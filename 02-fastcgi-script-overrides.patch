@@ -49,7 +49,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  		fastcgi socket "/run/php-fpm.sock"
 Index: usr.sbin/httpd/httpd.h
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.199 2026/12/01 17:50:10 armani Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.201 2026/12/03 19:34:04 armani Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund
@@ -57,7 +57,7 @@ Index: usr.sbin/httpd/httpd.h
   * Copyright (c) 2006 - 2015 Reyk Floeter <reyk@openbsd.org>
   * Copyright (c) 2006, 2007 Pierre-Yves Ritschard <pyr@openbsd.org>
   * Copyright (c) 2003, 2004 Henning Brauer <henning@openbsd.org>
-@@ -582,6 +582,8 @@
+@@ -591,6 +591,8 @@
  	struct server_header_rules	 header_rules;
  	struct server_headers		 headers;
  	char				 errdocroot[HTTPD_ERRDOCROOT_MAX];
@@ -105,14 +105,14 @@ Index: usr.sbin/httpd/parse.y
  		{ "socket",		SOCKET },
 Index: usr.sbin/httpd/server_fcgi.c
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: server_fcgi.c,v 1.106 2026/12/01 17:50:10 armani Exp $	*/
+ /*	$OpenBSD: server_fcgi.c,v 1.108 2026/12/03 19:34:04 armani Exp $	*/
  
  /*
 + * Copyright (c) 2020, 2021 Matthias Pressfreund
   * Copyright (c) 2014 Florian Obser <florian@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -164,9 +165,12 @@
+@@ -165,9 +166,12 @@
  	h->type = FCGI_PARAMS;
  	h->content_len = param.total_len = 0;
  

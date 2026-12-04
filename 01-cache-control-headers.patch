@@ -106,7 +106,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Pp
 Index: usr.sbin/httpd/httpd.h
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.199 2026/12/01 17:50:10 armani Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.201 2026/12/03 19:34:04 armani Exp $	*/
  
  /*
 + * Copyright (c) 2020 Matthias Pressfreund
@@ -131,7 +131,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define CONFIG_RELOAD		0x00
  #define CONFIG_MEDIA		0x01
-@@ -452,6 +455,7 @@
+@@ -461,6 +464,7 @@
  	char			 media_name[MEDIATYPE_NAMEMAX];
  	char			 media_type[MEDIATYPE_TYPEMAX];
  	char			 media_subtype[MEDIATYPE_TYPEMAX];
@@ -202,7 +202,7 @@ Index: usr.sbin/httpd/parse.y
  			if (media_add(conf->sc_mediatypes, &m) == NULL) {
 Index: usr.sbin/httpd/server_http.c
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: server_http.c,v 1.179 2026/12/01 17:50:10 armani Exp $	*/
+ /*	$OpenBSD: server_http.c,v 1.181 2026/12/03 19:34:04 armani Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund <mpfr@fn.de>
@@ -210,16 +210,16 @@ Index: usr.sbin/httpd/server_http.c
   * Copyright (c) 2006 - 2018 Reyk Floeter <reyk@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -1942,7 +1942,7 @@
- 	struct http_descriptor	*desc = clt->clt_descreq;
- 	struct http_descriptor	*resp = clt->clt_descresp;
+@@ -1967,7 +1967,7 @@
+ 	struct http_descriptor	*desc = req->req_desc;
+ 	struct http_descriptor	*resp = req->req_resp;
  	const char		*error;
 -	struct kv		*ct, *cl;
 +	struct kv		*ct, *cl, *cc = NULL;
  	char			 tmbuf[32];
  
  	if (desc == NULL || media == NULL ||
-@@ -1964,8 +1964,15 @@
+@@ -1989,8 +1989,15 @@
  	    kv_set(ct, "%s/%s", media->media_type, media->media_subtype) == -1)
  		return (-1);
  
