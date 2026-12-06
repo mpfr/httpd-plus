@@ -48,7 +48,7 @@ Index: usr.sbin/httpd/config.c
  		DPRINTF("%s: %s %d location \"%s\", "
  		    "parent \"%s[%u]\", flags: %s",
 Index: usr.sbin/httpd/httpd.conf.5
-@@ -737,6 +737,119 @@
+@@ -746,6 +746,119 @@
  .Xr syslog 3
  instead of the log files.
  .El
@@ -186,7 +186,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define MEDIATYPE_NAMEMAX	128	/* file name extension */
  #define MEDIATYPE_TYPEMAX	64	/* length of type/subtype */
-@@ -543,6 +546,26 @@
+@@ -544,6 +547,26 @@
  	struct client_addr	 xff;
  };
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -620,6 +643,7 @@
+@@ -621,6 +644,7 @@
  
  	char				 fcgiscript[PATH_MAX];
  	struct addr_filter		 clientfilter[HTTPD_CLIENT_FILTER_MAX];
@@ -422,7 +422,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1661,6 +1666,7 @@
+@@ -1672,6 +1677,7 @@
  {
  	struct client		*clt = req->req_clt;
  	struct http_descriptor	*desc = req->req_desc;
@@ -430,7 +430,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	if (server_http_header_rules(req, srv_conf) == -1)
  		return (-1);
-@@ -1678,8 +1684,17 @@
+@@ -1689,8 +1695,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -448,7 +448,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1691,6 +1706,194 @@
+@@ -1702,6 +1717,194 @@
  	}
  
  	return (0);

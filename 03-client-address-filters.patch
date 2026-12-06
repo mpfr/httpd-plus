@@ -14,7 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Index: usr.sbin/httpd/httpd.conf.5
-@@ -604,7 +604,8 @@
+@@ -613,7 +613,8 @@
  .It Ic listen on Ar address Oo Ic tls Oc Ic port Ar number
  Set the listen address and port.
  This statement can be specified multiple times.
@@ -24,7 +24,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  Specify server configuration rules for a specific location.
  The
  .Ar path
-@@ -613,7 +614,30 @@
+@@ -622,7 +623,30 @@
  .Ic found
  (i.e. accessible) or
  .Ic not found
@@ -56,7 +56,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  In case of multiple location statements in the same context, the
  first matching location statement will be put into effect, while all
  later ones will be ignored.
-@@ -631,7 +655,8 @@
+@@ -640,7 +664,8 @@
  .Ic tcp
  and
  .Ic tls .
@@ -75,7 +75,7 @@ Index: usr.sbin/httpd/httpd.h
  #define HTTPD_DEFAULT_TYPE	{ \
  	"bin", "application", "octet-stream", "", NULL }
  #define HTTPD_LOGVIS		VIS_NL|VIS_TAB|VIS_CSTYLE
-@@ -384,6 +385,8 @@
+@@ -385,6 +386,8 @@
  #define SRVFLAG_LOCATION_NOT_FOUND	0x0000000080000000ULL
  #define SRVFLAG_STATIC_CACHE_CONTROL	0x0000000100000000ULL
  #define SRVFLAG_NO_STATIC_CACHE_CONTROL	0x0000000200000000ULL
@@ -84,7 +84,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define SRVFLAG_BITS							\
  	"\10\01INDEX\02NO_INDEX\03AUTO_INDEX\04NO_AUTO_INDEX"		\
-@@ -393,7 +396,8 @@
+@@ -394,7 +397,8 @@
  	"\26SERVER_MATCH\27SERVER_HSTS\30DEFAULT_TYPE\31PATH_REWRITE"	\
  	"\32NO_PATH_REWRITE\34NO_BANNER\33GZIP_STATIC"			\
  	"\35NO_GZIP_STATIC\37LOCATION_FOUND\40LOCATION_NOT_FOUND"	\
@@ -94,7 +94,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define TCPFLAG_NODELAY		0x01
  #define TCPFLAG_NNODELAY	0x02
-@@ -517,6 +521,28 @@
+@@ -518,6 +522,28 @@
  };
  TAILQ_HEAD(server_header_rules, header_rule);
  
@@ -123,7 +123,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -593,6 +619,7 @@
+@@ -594,6 +620,7 @@
  	char				 errdocroot[HTTPD_ERRDOCROOT_MAX];
  
  	char				 fcgiscript[PATH_MAX];
@@ -493,7 +493,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1709,12 +1711,48 @@
+@@ -1720,6 +1722,12 @@
  struct server_config *
  server_getlocation(struct server_request *req, const char *path)
  {
@@ -506,8 +506,9 @@ Index: usr.sbin/httpd/server_http.c
  	struct client		*clt = req->req_clt;
  	struct server		*srv = clt->clt_srv;
  	struct server_config	*srv_conf = req->req_srv_conf, *location;
- 	const char		*errstr = NULL;
- 	int			 ret;
+@@ -1729,6 +1737,36 @@
+ 	/* Drop captures of the previously selected location */
+ 	str_match_free(&req->req_loc_match);
  
 +	memset(&clt_addr, 0, sizeof(clt_addr));
 +	key.kv_key = "X-Forwarded-For";
@@ -542,17 +543,17 @@ Index: usr.sbin/httpd/server_http.c
  	/* Now search for the location */
  	TAILQ_FOREACH(location, &srv->srv_hosts, entry) {
  #ifdef DEBUG
-@@ -1738,7 +1776,8 @@
+@@ -1753,7 +1791,8 @@
  				    path)) == -1)
  					return (NULL);
  
--				if (ret)
+-				if (ret) {
 +				if (ret || server_clientfilter(location,
-+				    &clt_addr))
++				    &clt_addr)) {
+ 					str_match_free(&req->req_loc_match);
  					continue;
- 				/* Replace host configuration */
- 				req->req_srv_conf = srv_conf = location;
-@@ -1770,6 +1809,66 @@
+ 				}
+@@ -1787,6 +1826,66 @@
  	close(rootfd);
  	return ((ret == -1 && SRVFLAG_LOCATION_FOUND & srv_conf->flags) ||
  	    (ret == 0 && SRVFLAG_LOCATION_NOT_FOUND & srv_conf->flags));

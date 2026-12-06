@@ -32,7 +32,7 @@ Index: usr.sbin/httpd/http.h
   * Some default media types based on (2014-08-04 version):
 Index: usr.sbin/httpd/httpd.conf.5
 @@ -1,6 +1,6 @@
- .\"	$OpenBSD: httpd.conf.5,v 1.137 2026/10/02 04:47:07 rsadowski Exp $
+ .\"	$OpenBSD: httpd.conf.5,v 1.138 2026/12/05 09:47:17 rsadowski Exp $
  .\"
 -.\" Copyright (c) 2020 - 2022 Matthias Pressfreund
 +.\" Copyright (c) 2020 - 2026 Matthias Pressfreund
@@ -52,7 +52,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  When
  .Ic gzip-static
  is enabled, also send
-@@ -899,16 +903,24 @@
+@@ -908,16 +912,24 @@
  section must include one or more lines of the following syntax,
  enclosed in curly braces:
  .Bl -tag -width Ds
@@ -81,7 +81,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .It Ic include Ar file
  Include types definitions from an external file, for example
  .Pa /usr/share/misc/mime.types .
-@@ -939,14 +951,14 @@
+@@ -948,14 +960,14 @@
  }
  
  types {
@@ -106,7 +106,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Pp
 Index: usr.sbin/httpd/httpd.h
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.201 2026/12/03 19:34:04 armani Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.202 2026/12/05 09:47:17 rsadowski Exp $	*/
  
  /*
 + * Copyright (c) 2020 Matthias Pressfreund
@@ -131,7 +131,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define CONFIG_RELOAD		0x00
  #define CONFIG_MEDIA		0x01
-@@ -461,6 +464,7 @@
+@@ -462,6 +465,7 @@
  	char			 media_name[MEDIATYPE_NAMEMAX];
  	char			 media_type[MEDIATYPE_TYPEMAX];
  	char			 media_subtype[MEDIATYPE_TYPEMAX];
@@ -202,7 +202,7 @@ Index: usr.sbin/httpd/parse.y
  			if (media_add(conf->sc_mediatypes, &m) == NULL) {
 Index: usr.sbin/httpd/server_http.c
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: server_http.c,v 1.181 2026/12/03 19:34:04 armani Exp $	*/
+ /*	$OpenBSD: server_http.c,v 1.182 2026/12/05 09:47:17 rsadowski Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund <mpfr@fn.de>
@@ -210,7 +210,7 @@ Index: usr.sbin/httpd/server_http.c
   * Copyright (c) 2006 - 2018 Reyk Floeter <reyk@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -1967,7 +1967,7 @@
+@@ -1984,7 +1984,7 @@
  	struct http_descriptor	*desc = req->req_desc;
  	struct http_descriptor	*resp = req->req_resp;
  	const char		*error;
@@ -219,7 +219,7 @@ Index: usr.sbin/httpd/server_http.c
  	char			 tmbuf[32];
  
  	if (desc == NULL || media == NULL ||
-@@ -1989,8 +1989,15 @@
+@@ -2006,8 +2006,15 @@
  	    kv_set(ct, "%s/%s", media->media_type, media->media_subtype) == -1)
  		return (-1);
  
