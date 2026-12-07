@@ -493,7 +493,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1720,6 +1722,12 @@
+@@ -1712,6 +1714,12 @@
  struct server_config *
  server_getlocation(struct server_request *req, const char *path)
  {
@@ -506,7 +506,7 @@ Index: usr.sbin/httpd/server_http.c
  	struct client		*clt = req->req_clt;
  	struct server		*srv = clt->clt_srv;
  	struct server_config	*srv_conf = req->req_srv_conf, *location;
-@@ -1729,6 +1737,36 @@
+@@ -1721,6 +1729,36 @@
  	/* Drop captures of the previously selected location */
  	str_match_free(&req->req_loc_match);
  
@@ -543,7 +543,7 @@ Index: usr.sbin/httpd/server_http.c
  	/* Now search for the location */
  	TAILQ_FOREACH(location, &srv->srv_hosts, entry) {
  #ifdef DEBUG
-@@ -1753,7 +1791,8 @@
+@@ -1745,7 +1783,8 @@
  				    path)) == -1)
  					return (NULL);
  
@@ -553,7 +553,7 @@ Index: usr.sbin/httpd/server_http.c
  					str_match_free(&req->req_loc_match);
  					continue;
  				}
-@@ -1787,6 +1826,66 @@
+@@ -1779,6 +1818,66 @@
  	close(rootfd);
  	return ((ret == -1 && SRVFLAG_LOCATION_FOUND & srv_conf->flags) ||
  	    (ret == 0 && SRVFLAG_LOCATION_NOT_FOUND & srv_conf->flags));
