@@ -165,7 +165,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1563,10 +1565,8 @@
+@@ -1567,10 +1569,8 @@
  		goto fail;
  
  	/* Now search for the location */
@@ -178,7 +178,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	/* Optional rewrite */
  	if (srv_conf->flags & SRVFLAG_PATH_REWRITE) {
-@@ -1607,10 +1607,8 @@
+@@ -1611,10 +1611,8 @@
  
  		/* Now search for the updated location */
  		if ((srv_conf = server_getlocation(req,
@@ -191,7 +191,7 @@ Index: usr.sbin/httpd/server_http.c
  	}
  
  	return (server_file(httpd, req));
-@@ -1620,6 +1618,11 @@
+@@ -1624,6 +1622,11 @@
  	free(urlpath);
  	server_abort_http(req, 400, "bad request");
  	return (-1);
@@ -203,7 +203,7 @@ Index: usr.sbin/httpd/server_http.c
  }
  
  static int
-@@ -1741,6 +1744,7 @@
+@@ -1745,6 +1748,7 @@
  				if ((ret = server_locationaccesstest(location,
  				    path)) == -1)
  					return (NULL);
@@ -211,7 +211,7 @@ Index: usr.sbin/httpd/server_http.c
  				if (ret) {
  					str_match_free(&req->req_loc_match);
  					continue;
-@@ -1765,7 +1769,8 @@
+@@ -1769,7 +1773,8 @@
  	    srv_conf->flags) == 0)
  		return (0);
  
@@ -221,7 +221,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  
  	path = server_root_strip(path, srv_conf->strip) + 1;
-@@ -2165,8 +2170,8 @@
+@@ -2169,8 +2174,8 @@
  }
  
  /*

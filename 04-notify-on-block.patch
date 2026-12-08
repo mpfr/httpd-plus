@@ -422,7 +422,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1664,6 +1669,7 @@
+@@ -1668,6 +1673,7 @@
  {
  	struct client		*clt = req->req_clt;
  	struct http_descriptor	*desc = req->req_desc;
@@ -430,7 +430,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	if (server_http_header_rules(req, srv_conf) == -1)
  		return (-1);
-@@ -1681,8 +1687,17 @@
+@@ -1685,8 +1691,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -448,7 +448,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1694,6 +1709,194 @@
+@@ -1698,6 +1713,194 @@
  	}
  
  	return (0);
