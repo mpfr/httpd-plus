@@ -105,14 +105,14 @@ Index: usr.sbin/httpd/parse.y
  		{ "socket",		SOCKET },
 Index: usr.sbin/httpd/server_fcgi.c
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: server_fcgi.c,v 1.109 2026/12/07 19:13:25 armani Exp $	*/
+ /*	$OpenBSD: server_fcgi.c,v 1.111 2026/12/09 22:59:35 armani Exp $	*/
  
  /*
 + * Copyright (c) 2020, 2021 Matthias Pressfreund
   * Copyright (c) 2014 Florian Obser <florian@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -165,9 +166,12 @@
+@@ -166,9 +167,12 @@
  	h->type = FCGI_PARAMS;
  	h->content_len = param.total_len = 0;
  
