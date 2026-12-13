@@ -112,7 +112,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Sh SEE ALSO
  .Xr htpasswd 1 ,
 Index: usr.sbin/httpd/httpd.h
-@@ -703,6 +703,9 @@
+@@ -705,6 +705,9 @@
  
  SPLAY_PROTOTYPE(client_tree, client, clt_nodes, server_client_cmp);
  
@@ -122,7 +122,7 @@ Index: usr.sbin/httpd/httpd.h
  /* server_http.c */
  void			 server_http(void);
  int			 server_httpdesc_init(struct client *);
-@@ -734,8 +737,6 @@
+@@ -736,8 +739,6 @@
      struct server_request *);
  const char		*server_root_strip(const char *, int);
  struct server_config	*server_getlocation(struct server_request *,
@@ -156,16 +156,17 @@ Index: usr.sbin/httpd/server_file.c
  	/* Request path is already canonicalized */
  	stripped = server_root_strip(
 Index: usr.sbin/httpd/server_http.c
-@@ -66,6 +66,8 @@
-     char *);
- static int	 server_http_header_rules(struct server_request *,
+@@ -75,6 +75,9 @@
+ static int			 server_http_header_rules(
+     struct server_request *,
      struct server_config *);
-+int		 server_locationaccesstest(struct server_config *,
++int				 server_locationaccesstest(
++    struct server_config *,
 +    const char *);
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1567,10 +1569,8 @@
+@@ -1582,10 +1585,8 @@
  		goto fail;
  
  	/* Now search for the location */
@@ -178,7 +179,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	/* Optional rewrite */
  	if (srv_conf->flags & SRVFLAG_PATH_REWRITE) {
-@@ -1611,10 +1611,8 @@
+@@ -1626,10 +1627,8 @@
  
  		/* Now search for the updated location */
  		if ((srv_conf = server_getlocation(req,
@@ -191,7 +192,7 @@ Index: usr.sbin/httpd/server_http.c
  	}
  
  	return (server_file(httpd, req));
-@@ -1624,6 +1622,11 @@
+@@ -1639,6 +1638,11 @@
  	free(urlpath);
  	server_abort_http(req, 400, "bad request");
  	return (-1);
@@ -203,7 +204,7 @@ Index: usr.sbin/httpd/server_http.c
  }
  
  static int
-@@ -1745,6 +1748,7 @@
+@@ -1760,6 +1764,7 @@
  				if ((ret = server_locationaccesstest(location,
  				    path)) == -1)
  					return (NULL);
@@ -211,7 +212,7 @@ Index: usr.sbin/httpd/server_http.c
  				if (ret) {
  					str_match_free(&req->req_loc_match);
  					continue;
-@@ -1769,7 +1773,8 @@
+@@ -1784,7 +1789,8 @@
  	    srv_conf->flags) == 0)
  		return (0);
  
@@ -221,7 +222,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  
  	path = server_root_strip(path, srv_conf->strip) + 1;
-@@ -2169,8 +2174,8 @@
+@@ -2184,8 +2190,8 @@
  }
  
  /*

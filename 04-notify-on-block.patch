@@ -186,7 +186,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define MEDIATYPE_NAMEMAX	128	/* file name extension */
  #define MEDIATYPE_TYPEMAX	64	/* length of type/subtype */
-@@ -544,6 +547,26 @@
+@@ -546,6 +549,26 @@
  	struct client_addr	 xff;
  };
  
@@ -213,7 +213,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -621,6 +644,7 @@
+@@ -623,6 +646,7 @@
  
  	char				 fcgiscript[PATH_MAX];
  	struct addr_filter		 clientfilter[HTTPD_CLIENT_FILTER_MAX];
@@ -411,18 +411,20 @@ Index: usr.sbin/httpd/server_http.c
  
  #include "httpd.h"
  #include "http.h"
-@@ -70,6 +71,10 @@
+@@ -80,6 +81,12 @@
      const char *);
- int		 server_clientfilter(struct server_config *,
+ int				 server_clientfilter(struct server_config *,
      struct server_client_addr *);
-+char		*server_notify_init(struct client *, struct socket_notifier *,
++char				*server_notify_init(struct client *,
++    struct socket_notifier *,
 +    unsigned int, const char *);
-+int		 server_notify_send(struct socket_notifier *, const char *);
-+void		 server_notify_write(int, short, void *);
++int				 server_notify_send(struct socket_notifier *,
++    const char *);
++void				 server_notify_write(int, short, void *);
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1668,6 +1673,7 @@
+@@ -1684,6 +1691,7 @@
  {
  	struct client		*clt = req->req_clt;
  	struct http_descriptor	*desc = req->req_desc;
@@ -430,7 +432,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	if (server_http_header_rules(req, srv_conf) == -1)
  		return (-1);
-@@ -1685,8 +1691,17 @@
+@@ -1701,8 +1709,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -448,7 +450,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1698,6 +1713,194 @@
+@@ -1714,6 +1731,194 @@
  	}
  
  	return (0);
