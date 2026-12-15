@@ -49,7 +49,7 @@ Index: usr.sbin/httpd/httpd.8
  .Bl -tag -width Dssmacro=value
 Index: usr.sbin/httpd/httpd.conf.5
 @@ -1,5 +1,6 @@
- .\"	$OpenBSD: httpd.conf.5,v 1.138 2026/12/05 09:47:17 rsadowski Exp $
+ .\"	$OpenBSD: httpd.conf.5,v 1.139 2026/12/14 21:01:26 rsadowski Exp $
  .\"
 +.\" Copyright (c) 2020 - 2022 Matthias Pressfreund
  .\" Copyright (c) 2014, 2015 Reyk Floeter <reyk@openbsd.org>
@@ -67,7 +67,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Pp
  .Nm
  is divided into the following main sections:
-@@ -1046,6 +1050,43 @@
+@@ -1049,6 +1053,43 @@
  		header remove "X-Frame-Options"
  	}
  }
@@ -166,7 +166,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1582,10 +1585,8 @@
+@@ -1588,10 +1591,8 @@
  		goto fail;
  
  	/* Now search for the location */
@@ -179,7 +179,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	/* Optional rewrite */
  	if (srv_conf->flags & SRVFLAG_PATH_REWRITE) {
-@@ -1626,10 +1627,8 @@
+@@ -1632,10 +1633,8 @@
  
  		/* Now search for the updated location */
  		if ((srv_conf = server_getlocation(req,
@@ -192,7 +192,7 @@ Index: usr.sbin/httpd/server_http.c
  	}
  
  	return (server_file(httpd, req));
-@@ -1639,6 +1638,11 @@
+@@ -1645,6 +1644,11 @@
  	free(urlpath);
  	server_abort_http(req, 400, "bad request");
  	return (-1);
@@ -204,7 +204,7 @@ Index: usr.sbin/httpd/server_http.c
  }
  
  static int
-@@ -1760,6 +1764,7 @@
+@@ -1766,6 +1770,7 @@
  				if ((ret = server_locationaccesstest(location,
  				    path)) == -1)
  					return (NULL);
@@ -212,7 +212,7 @@ Index: usr.sbin/httpd/server_http.c
  				if (ret) {
  					str_match_free(&req->req_loc_match);
  					continue;
-@@ -1784,7 +1789,8 @@
+@@ -1790,7 +1795,8 @@
  	    srv_conf->flags) == 0)
  		return (0);
  
@@ -222,7 +222,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  
  	path = server_root_strip(path, srv_conf->strip) + 1;
-@@ -2184,8 +2190,8 @@
+@@ -2216,8 +2222,8 @@
  }
  
  /*

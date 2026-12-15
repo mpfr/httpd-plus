@@ -24,7 +24,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .It Ic strip Ar number
  Strip
  .Ar number
-@@ -1066,7 +1069,9 @@
+@@ -1069,7 +1072,9 @@
  .Pp
  The
  .Ic location not found
@@ -35,7 +35,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Lk https://wordpress.org/support/article/using-permalinks/ WordPress Pretty Permalinks
  just like on an Apache web server with
  .Pa mod_rewrite
-@@ -1077,7 +1082,10 @@
+@@ -1080,7 +1085,10 @@
  	directory index "index.php"
  
  	location not found "/*" {
@@ -49,7 +49,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  		fastcgi socket "/run/php-fpm.sock"
 Index: usr.sbin/httpd/httpd.h
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.204 2026/12/12 06:32:19 rsadowski Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.205 2026/12/14 22:11:06 armani Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund
@@ -78,7 +78,7 @@ Index: usr.sbin/httpd/parse.y
  %token	TCP TICKET TIMEOUT TLS TYPE TYPES
  %token	WITH
  %token	<v.string>	STRING
-@@ -1040,6 +1040,16 @@
+@@ -1041,6 +1041,16 @@
  
  			TAILQ_INSERT_TAIL(&srv_conf->fcgiparams, param, entry);
  		}
@@ -95,7 +95,7 @@ Index: usr.sbin/httpd/parse.y
  		| STRIP NUMBER			{
  			if ($2 < 0 || $2 > INT_MAX) {
  				yyerror("invalid fastcgi strip number");
-@@ -1768,6 +1778,7 @@
+@@ -1769,6 +1779,7 @@
  		{ "rewrite",		REWRITE },
  		{ "root",		ROOT },
  		{ "sack",		SACK },
@@ -105,14 +105,14 @@ Index: usr.sbin/httpd/parse.y
  		{ "socket",		SOCKET },
 Index: usr.sbin/httpd/server_fcgi.c
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: server_fcgi.c,v 1.111 2026/12/09 22:59:35 armani Exp $	*/
+ /*	$OpenBSD: server_fcgi.c,v 1.112 2026/12/14 21:01:26 rsadowski Exp $	*/
  
  /*
 + * Copyright (c) 2020, 2021 Matthias Pressfreund
   * Copyright (c) 2014 Florian Obser <florian@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -166,9 +167,12 @@
+@@ -167,9 +168,12 @@
  	h->type = FCGI_PARAMS;
  	h->content_len = param.total_len = 0;
  

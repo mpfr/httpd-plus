@@ -48,7 +48,7 @@ Index: usr.sbin/httpd/config.c
  		DPRINTF("%s: %s %d location \"%s\", "
  		    "parent \"%s[%u]\", flags: %s",
 Index: usr.sbin/httpd/httpd.conf.5
-@@ -746,6 +746,119 @@
+@@ -749,6 +749,119 @@
  .Xr syslog 3
  instead of the log files.
  .El
@@ -254,8 +254,8 @@ Index: usr.sbin/httpd/parse.y
 +%type	<v.string>	optclientfilter clientfilters_l msgopts_l
  %type	<v.auth>	authopts
  
- %%
-@@ -1520,6 +1520,25 @@
+ /* "fastcgi pass chunked": pass is the fastcgi option */
+@@ -1521,6 +1521,25 @@
  			srv_conf->flags &= ~SRVFLAG_BLOCK;
  			srv_conf->flags |= SRVFLAG_NO_BLOCK;
  		}
@@ -281,7 +281,7 @@ Index: usr.sbin/httpd/parse.y
  		;
  
  block		: BLOCK				{
-@@ -1528,6 +1547,92 @@
+@@ -1529,6 +1548,92 @@
  		}
  		;
  
@@ -374,7 +374,7 @@ Index: usr.sbin/httpd/parse.y
  optmatch	: /* empty */		{ $$ = 0; }
  		| MATCH			{ $$ = 1; }
  		;
-@@ -1974,6 +2079,7 @@
+@@ -1975,6 +2080,7 @@
  		{ "combined",		COMBINED },
  		{ "common",		COMMON },
  		{ "connection",		CONNECTION },
@@ -382,7 +382,7 @@ Index: usr.sbin/httpd/parse.y
  		{ "crl",		CRL },
  		{ "default",		DEFAULT },
  		{ "dhe",		DHE },
-@@ -1993,6 +2099,7 @@
+@@ -1994,6 +2100,7 @@
  		{ "index",		INDEX },
  		{ "ip",			IP },
  		{ "key",		KEY },
@@ -390,7 +390,7 @@ Index: usr.sbin/httpd/parse.y
  		{ "lifetime",		LIFETIME },
  		{ "listen",		LISTEN },
  		{ "location",		LOCATION },
-@@ -2001,9 +2108,11 @@
+@@ -2002,9 +2109,11 @@
  		{ "match",		MATCH },
  		{ "max",		MAXIMUM },
  		{ "max-age",		MAXAGE },
@@ -424,7 +424,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1684,6 +1691,7 @@
+@@ -1690,6 +1697,7 @@
  {
  	struct client		*clt = req->req_clt;
  	struct http_descriptor	*desc = req->req_desc;
@@ -432,7 +432,7 @@ Index: usr.sbin/httpd/server_http.c
  
  	if (server_http_header_rules(req, srv_conf) == -1)
  		return (-1);
-@@ -1701,8 +1709,17 @@
+@@ -1707,8 +1715,17 @@
  
  	/* Location is blocked */
  	if (srv_conf->flags & SRVFLAG_BLOCK) {
@@ -450,7 +450,7 @@ Index: usr.sbin/httpd/server_http.c
  		return (-1);
  	}
  
-@@ -1714,6 +1731,194 @@
+@@ -1720,6 +1737,194 @@
  	}
  
  	return (0);

@@ -14,7 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Index: usr.sbin/httpd/httpd.conf.5
-@@ -613,7 +613,8 @@
+@@ -616,7 +616,8 @@
  .It Ic listen on Ar address Oo Ic tls Oc Ic port Ar number
  Set the listen address and port.
  This statement can be specified multiple times.
@@ -24,7 +24,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  Specify server configuration rules for a specific location.
  The
  .Ar path
-@@ -622,7 +623,30 @@
+@@ -625,7 +626,30 @@
  .Ic found
  (i.e. accessible) or
  .Ic not found
@@ -56,7 +56,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  In case of multiple location statements in the same context, the
  first matching location statement will be put into effect, while all
  later ones will be ignored.
-@@ -640,7 +664,8 @@
+@@ -643,7 +667,8 @@
  .Ic tcp
  and
  .Ic tls .
@@ -159,8 +159,8 @@ Index: usr.sbin/httpd/parse.y
 +%type	<v.string>	optclientfilter clientfilters_l
  %type	<v.auth>	authopts
  
- %%
-@@ -584,24 +589,27 @@
+ /* "fastcgi pass chunked": pass is the fastcgi option */
+@@ -588,24 +593,27 @@
  		| authenticate
  		| gzip_static
  		| filter
@@ -189,7 +189,7 @@ Index: usr.sbin/httpd/parse.y
  				YYACCEPT;
  			}
  
-@@ -613,6 +621,7 @@
+@@ -617,6 +625,7 @@
  			    sizeof(s->srv_conf.location)) {
  				yyerror("server location truncated");
  				free($4);
@@ -197,7 +197,7 @@ Index: usr.sbin/httpd/parse.y
  				free(s);
  				YYERROR;
  			}
-@@ -622,6 +631,7 @@
+@@ -626,6 +635,7 @@
  			    sizeof(s->srv_conf.name)) >=
  			    sizeof(s->srv_conf.name)) {
  				yyerror("server name truncated");
@@ -205,7 +205,7 @@ Index: usr.sbin/httpd/parse.y
  				free(s);
  				YYERROR;
  			}
-@@ -649,6 +659,26 @@
+@@ -653,6 +663,26 @@
  			}
  			if ($3)
  				s->srv_conf.flags |= SRVFLAG_LOCATION_MATCH;
@@ -232,7 +232,7 @@ Index: usr.sbin/httpd/parse.y
  			s->srv_s = -1;
  			memcpy(&s->srv_conf.ss, &srv->srv_conf.ss,
  			    sizeof(s->srv_conf.ss));
-@@ -672,7 +702,9 @@
+@@ -676,7 +706,9 @@
  			struct server	*s = NULL;
  			uint64_t	 f;
  
@@ -243,7 +243,7 @@ Index: usr.sbin/httpd/parse.y
  			    SRVFLAG_LOCATION_NOT_FOUND;
  
  			TAILQ_FOREACH(s, conf->sc_servers, srv_entry) {
-@@ -683,7 +715,9 @@
+@@ -687,7 +719,9 @@
  				    (s->srv_conf.flags & f) ==
  				    (srv_conf->flags & f) &&
  				    strcmp(s->srv_conf.location,
@@ -254,7 +254,7 @@ Index: usr.sbin/httpd/parse.y
  					break;
  			}
  			if (s != NULL) {
-@@ -927,6 +961,51 @@
+@@ -931,6 +965,51 @@
  		| NOT FOUND	{ $$ = -1; }
  		;
  
@@ -306,7 +306,7 @@ Index: usr.sbin/httpd/parse.y
  hsts		: HSTS '{' optnl hstsflags_l '}'
  		| HSTS hstsflags
  		| HSTS
-@@ -1687,6 +1766,168 @@
+@@ -1688,6 +1767,168 @@
  };
  
  int
@@ -475,7 +475,7 @@ Index: usr.sbin/httpd/parse.y
  yyerror(const char *fmt, ...)
  {
  	va_list		 ap;
-@@ -1744,6 +1985,7 @@
+@@ -1745,6 +1986,7 @@
  		{ "fastcgi",		FCGI },
  		{ "forwarded",		FORWARDED },
  		{ "found",		FOUND },
@@ -493,7 +493,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1732,6 +1734,12 @@
+@@ -1738,6 +1740,12 @@
  struct server_config *
  server_getlocation(struct server_request *req, const char *path)
  {
@@ -506,7 +506,7 @@ Index: usr.sbin/httpd/server_http.c
  	struct client		*clt = req->req_clt;
  	struct server		*srv = clt->clt_srv;
  	struct server_config	*srv_conf = req->req_srv_conf, *location;
-@@ -1741,6 +1749,36 @@
+@@ -1747,6 +1755,36 @@
  	/* Drop captures of the previously selected location */
  	str_match_free(&req->req_loc_match);
  
@@ -543,7 +543,7 @@ Index: usr.sbin/httpd/server_http.c
  	/* Now search for the location */
  	TAILQ_FOREACH(location, &srv->srv_hosts, entry) {
  #ifdef DEBUG
-@@ -1765,7 +1803,8 @@
+@@ -1771,7 +1809,8 @@
  				    path)) == -1)
  					return (NULL);
  
@@ -553,7 +553,7 @@ Index: usr.sbin/httpd/server_http.c
  					str_match_free(&req->req_loc_match);
  					continue;
  				}
-@@ -1799,6 +1838,66 @@
+@@ -1805,6 +1844,66 @@
  	close(rootfd);
  	return ((ret == -1 && SRVFLAG_LOCATION_FOUND & srv_conf->flags) ||
  	    (ret == 0 && SRVFLAG_LOCATION_NOT_FOUND & srv_conf->flags));
