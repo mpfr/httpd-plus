@@ -17,7 +17,7 @@
 
 srcroot='/usr/src'
 srcdir=${srcroot}/usr.sbin/httpd
-chksum='626cca0f980aa3cdd8696e9625cad1d2a904e0b973431e3bf2b4745d8eacbfb4'
+chksum='285128cd7b196b95f3fafb7fdb63a74fa5965a2e64bd3e46703b6992161bdb46'
 
 restore()
 {

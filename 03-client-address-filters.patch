@@ -75,7 +75,7 @@ Index: usr.sbin/httpd/httpd.h
  #define HTTPD_DEFAULT_TYPE	{ \
  	"bin", "application", "octet-stream", "", NULL }
  #define HTTPD_LOGVIS		VIS_NL|VIS_TAB|VIS_CSTYLE
-@@ -387,6 +388,8 @@
+@@ -388,6 +389,8 @@
  #define SRVFLAG_LOCATION_NOT_FOUND	0x0000000080000000ULL
  #define SRVFLAG_STATIC_CACHE_CONTROL	0x0000000100000000ULL
  #define SRVFLAG_NO_STATIC_CACHE_CONTROL	0x0000000200000000ULL
@@ -84,7 +84,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define SRVFLAG_BITS							\
  	"\10\01INDEX\02NO_INDEX\03AUTO_INDEX\04NO_AUTO_INDEX"		\
-@@ -396,7 +399,8 @@
+@@ -397,7 +400,8 @@
  	"\26SERVER_MATCH\27SERVER_HSTS\30DEFAULT_TYPE\31PATH_REWRITE"	\
  	"\32NO_PATH_REWRITE\34NO_BANNER\33GZIP_STATIC"			\
  	"\35NO_GZIP_STATIC\37LOCATION_FOUND\40LOCATION_NOT_FOUND"	\
@@ -94,7 +94,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define TCPFLAG_NODELAY		0x01
  #define TCPFLAG_NNODELAY	0x02
-@@ -520,6 +524,28 @@
+@@ -521,6 +525,28 @@
  };
  TAILQ_HEAD(server_header_rules, header_rule);
  
@@ -123,7 +123,7 @@ Index: usr.sbin/httpd/httpd.h
  struct server_config {
  	uint32_t			 id;
  	uint32_t			 parent_id;
-@@ -596,6 +622,7 @@
+@@ -597,6 +623,7 @@
  	char				 errdocroot[HTTPD_ERRDOCROOT_MAX];
  
  	char				 fcgiscript[PATH_MAX];
@@ -484,7 +484,7 @@ Index: usr.sbin/httpd/parse.y
  		{ "header",		HEADER },
  		{ "hsts",		HSTS },
 Index: usr.sbin/httpd/server_http.c
-@@ -78,6 +78,8 @@
+@@ -85,6 +85,8 @@
  int				 server_locationaccesstest(
      struct server_config *,
      const char *);
@@ -493,7 +493,7 @@ Index: usr.sbin/httpd/server_http.c
  
  static struct http_method	 http_methods[] = HTTP_METHODS;
  static struct http_error	 http_errors[] = HTTP_ERRORS;
-@@ -1738,6 +1740,12 @@
+@@ -1872,6 +1874,12 @@
  struct server_config *
  server_getlocation(struct server_request *req, const char *path)
  {
@@ -506,7 +506,7 @@ Index: usr.sbin/httpd/server_http.c
  	struct client		*clt = req->req_clt;
  	struct server		*srv = clt->clt_srv;
  	struct server_config	*srv_conf = req->req_srv_conf, *location;
-@@ -1747,6 +1755,36 @@
+@@ -1881,6 +1889,36 @@
  	/* Drop captures of the previously selected location */
  	str_match_free(&req->req_loc_match);
  
@@ -543,7 +543,7 @@ Index: usr.sbin/httpd/server_http.c
  	/* Now search for the location */
  	TAILQ_FOREACH(location, &srv->srv_hosts, entry) {
  #ifdef DEBUG
-@@ -1771,7 +1809,8 @@
+@@ -1905,7 +1943,8 @@
  				    path)) == -1)
  					return (NULL);
  
@@ -553,7 +553,7 @@ Index: usr.sbin/httpd/server_http.c
  					str_match_free(&req->req_loc_match);
  					continue;
  				}
-@@ -1805,6 +1844,66 @@
+@@ -1939,6 +1978,66 @@
  	close(rootfd);
  	return ((ret == -1 && SRVFLAG_LOCATION_FOUND & srv_conf->flags) ||
  	    (ret == 0 && SRVFLAG_LOCATION_NOT_FOUND & srv_conf->flags));

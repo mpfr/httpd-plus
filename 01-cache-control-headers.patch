@@ -106,7 +106,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  .Pp
 Index: usr.sbin/httpd/httpd.h
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.205 2026/12/14 22:11:06 armani Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.206 2026/12/16 06:57:33 rsadowski Exp $	*/
  
  /*
 + * Copyright (c) 2020 Matthias Pressfreund
@@ -123,7 +123,7 @@ Index: usr.sbin/httpd/httpd.h
  #define HTTPD_LOGVIS		VIS_NL|VIS_TAB|VIS_CSTYLE
  #define HTTPD_TLS_CERT		"/etc/ssl/server.crt"
  #define HTTPD_TLS_KEY		"/etc/ssl/private/server.key"
-@@ -91,6 +93,7 @@
+@@ -92,6 +94,7 @@
  
  #define MEDIATYPE_NAMEMAX	128	/* file name extension */
  #define MEDIATYPE_TYPEMAX	64	/* length of type/subtype */
@@ -131,7 +131,7 @@ Index: usr.sbin/httpd/httpd.h
  
  #define CONFIG_RELOAD		0x00
  #define CONFIG_MEDIA		0x01
-@@ -464,6 +467,7 @@
+@@ -465,6 +468,7 @@
  	char			 media_name[MEDIATYPE_NAMEMAX];
  	char			 media_type[MEDIATYPE_TYPEMAX];
  	char			 media_subtype[MEDIATYPE_TYPEMAX];
@@ -202,7 +202,7 @@ Index: usr.sbin/httpd/parse.y
  			if (media_add(conf->sc_mediatypes, &m) == NULL) {
 Index: usr.sbin/httpd/server_http.c
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: server_http.c,v 1.187 2026/12/14 22:11:06 armani Exp $	*/
+ /*	$OpenBSD: server_http.c,v 1.188 2026/12/16 06:57:33 rsadowski Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund <mpfr@fn.de>
@@ -210,7 +210,7 @@ Index: usr.sbin/httpd/server_http.c
   * Copyright (c) 2006 - 2018 Reyk Floeter <reyk@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -2028,7 +2028,7 @@
+@@ -2162,7 +2162,7 @@
  	struct http_descriptor	*desc = req->req_desc;
  	struct http_descriptor	*resp = req->req_resp;
  	const char		*error;
@@ -219,7 +219,7 @@ Index: usr.sbin/httpd/server_http.c
  	char			 tmbuf[32];
  
  	if (desc == NULL || media == NULL ||
-@@ -2050,8 +2050,15 @@
+@@ -2184,8 +2184,15 @@
  	    kv_set(ct, "%s/%s", media->media_type, media->media_subtype) == -1)
  		return (-1);
  
