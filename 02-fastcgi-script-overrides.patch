@@ -49,7 +49,7 @@ Index: usr.sbin/httpd/httpd.conf.5
  		fastcgi socket "/run/php-fpm.sock"
 Index: usr.sbin/httpd/httpd.h
 @@ -1,7 +1,7 @@
- /*	$OpenBSD: httpd.h,v 1.206 2026/12/16 06:57:33 rsadowski Exp $	*/
+ /*	$OpenBSD: httpd.h,v 1.207 2026/12/29 12:19:06 rsadowski Exp $	*/
  
  /*
 - * Copyright (c) 2020 Matthias Pressfreund
@@ -105,14 +105,14 @@ Index: usr.sbin/httpd/parse.y
  		{ "socket",		SOCKET },
 Index: usr.sbin/httpd/server_fcgi.c
 @@ -1,6 +1,7 @@
- /*	$OpenBSD: server_fcgi.c,v 1.114 2026/12/28 11:46:57 bluhm Exp $	*/
+ /*	$OpenBSD: server_fcgi.c,v 1.116 2026/12/29 12:19:06 rsadowski Exp $	*/
  
  /*
 + * Copyright (c) 2020, 2021 Matthias Pressfreund
   * Copyright (c) 2014 Florian Obser <florian@openbsd.org>
   *
   * Permission to use, copy, modify, and distribute this software for any
-@@ -167,9 +168,12 @@
+@@ -168,9 +169,12 @@
  	h->type = FCGI_PARAMS;
  	h->content_len = param.total_len = 0;
  
