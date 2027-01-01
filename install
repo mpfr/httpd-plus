@@ -1,6 +1,6 @@
 #!/bin/ksh
 #
-# Copyright (c) 2020 - 2026 Matthias Pressfreund
+# Copyright (c) 2020 - 2027 Matthias Pressfreund
 #
 # Permission to use, copy, modify, and distribute this software for any
 # purpose with or without fee is hereby granted, provided that the above
@@ -17,7 +17,7 @@
 
 srcroot='/usr/src'
 srcdir=${srcroot}/usr.sbin/httpd
-chksum='caf8adfe1782e35bf526afa9182ecb4e74936c89b0e1dc8d5fe0620ffeb41964'
+chksum='ab173dff580d1a449e33deb7f3b4643d4b1336030e18761af7db6e7300746bf4'
 
 restore()
 {
